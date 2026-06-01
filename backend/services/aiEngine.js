@@ -49,17 +49,16 @@ const rankTasks = (tasks, subjects) => {
 };
 
 /**
- * Generates an optimized weekly/7-day schedule based on ranked tasks and user preferences
+ * Generates an optimized weekly/7-day schedule based on ranked tasks and user preferences.
+ * Utilizes Spaced Repetition by assigning blocks to Morning (9), Afternoon (14), Evening (19).
  */
 const generateWeeklySchedule = (rankedTasks, preferences) => {
-  const { dailyAvailableHours = 4, studyStartHour = 9 } = preferences;
+  const { dailyAvailableHours = 4 } = preferences;
   const scheduleSlots = [];
   const currentDate = new Date();
   
-  // Set time to midnight for ease of date planning
   currentDate.setHours(0, 0, 0, 0);
 
-  // Track remaining estimated hours per task to schedule
   const taskPool = rankedTasks.map(rt => ({
     id: rt.task._id,
     subjectId: rt.task.subject,
@@ -69,29 +68,42 @@ const generateWeeklySchedule = (rankedTasks, preferences) => {
     score: rt.score
   }));
 
-  // Generate slots for the next 7 days
+  // Define spaced intervals (Morning, Afternoon, Evening)
+  // Instead of consecutive hours, we assign distinct block starts.
+  // We will map available hours into these chunks. 
+  // E.g., if 3 hours available: 9:00, 14:00, 19:00.
+  // If 4 hours available: 9:00, 10:00, 14:00, 19:00.
+  const getDailyTimeSlots = (totalHours) => {
+    const times = [];
+    let count = 0;
+    while(count < totalHours) {
+      if (count % 3 === 0) times.push(9 + Math.floor(count/3)); // Morning block
+      else if (count % 3 === 1) times.push(14 + Math.floor(count/3)); // Afternoon block
+      else times.push(19 + Math.floor(count/3)); // Evening block
+      count++;
+    }
+    return times.sort((a,b) => a - b);
+  };
+
   for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
     const slotDate = new Date(currentDate);
     slotDate.setDate(currentDate.getDate() + dayOffset);
 
-    let currentHour = studyStartHour;
-    let scheduledToday = 0;
+    const availableTimeSlots = getDailyTimeSlots(dailyAvailableHours);
     let lastDifficulty = 0;
 
-    for (let slot = 0; slot < dailyAvailableHours; slot++) {
-      // Find the best next task to schedule
-      // Balance algorithm: spacing out high difficulty tasks to avoid burnout
+    for (let slotIdx = 0; slotIdx < availableTimeSlots.length; slotIdx++) {
       let bestTaskIndex = -1;
       let highestSelectionScore = -Infinity;
+      const currentHour = availableTimeSlots[slotIdx];
 
       for (let i = 0; i < taskPool.length; i++) {
         const item = taskPool[i];
         if (item.remainingHours <= 0) continue;
 
-        // Apply cognitive load penalty if the last task was also highly difficult
         let cognitiveLoadPenalty = 0;
         if (lastDifficulty >= 4 && item.difficulty >= 4) {
-          cognitiveLoadPenalty = 15; // penalize consecutive high-intensity slots
+          cognitiveLoadPenalty = 15;
         }
 
         const selectionScore = item.score - cognitiveLoadPenalty;
@@ -101,7 +113,6 @@ const generateWeeklySchedule = (rankedTasks, preferences) => {
         }
       }
 
-      // If we found a task to schedule for this hour slot
       if (bestTaskIndex !== -1) {
         const target = taskPool[bestTaskIndex];
         
@@ -114,13 +125,9 @@ const generateWeeklySchedule = (rankedTasks, preferences) => {
           completed: false
         });
 
-        // Update tracking
         target.remainingHours -= 1;
         lastDifficulty = target.difficulty;
-        currentHour += 1;
-        scheduledToday += 1;
       } else {
-        // No tasks left to schedule or all completed
         break;
       }
     }

@@ -319,13 +319,17 @@ function App() {
     }
   };
 
-  const getSubjectInfo = (subId) => {
+  const getSubjectInfo = (subData) => {
+    const subId = typeof subData === 'object' && subData !== null ? subData._id : subData;
     return subjects.find(s => s._id === subId) || { name: 'General', color: '#6b7280' };
   };
 
-  const getTaskInfo = (taskId) => {
+  const getTaskInfo = (taskData) => {
+    const taskId = typeof taskData === 'object' && taskData !== null ? taskData._id : taskData;
     return tasks.find(t => t._id === taskId) || { title: 'Study Session' };
   };
+
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(null);
 
   return (
     <div className="app-container">
@@ -580,91 +584,64 @@ function App() {
           <div className="glass-panel animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 className="section-title">Weekly Calendar Matrix</h3>
-                <p className="section-desc">Personalized study sessions mapped out</p>
+                <h3 className="section-title">Smart Calendar Grid</h3>
+                <p className="section-desc">Click on any day to see detailed schedule blocks</p>
               </div>
               <button 
                 onClick={handleGenerateSchedule}
                 className="btn-action"
               >
                 <RefreshCw style={{ width: 12, height: 12 }} />
-                Recalculate Path
+                Recalculate Spaced Schedule
               </button>
             </div>
 
-            <div style={{ overflowX: 'auto' }}>
-              <div className="calendar-grid" style={{ minWidth: 800 }}>
-                {/* Hours column header */}
-                <div className="calendar-header-cell"><span className="calendar-header-title">Time Slot</span></div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 12, marginTop: 12 }}>
+              {Array.from({ length: 7 }).map((_, dIdx) => {
+                const date = new Date();
+                date.setDate(date.getDate() + dIdx);
+                const dateStr = date.toDateString();
                 
-                {/* 7 Days headers */}
-                {Array.from({ length: 7 }).map((_, dIdx) => {
-                  const date = new Date();
-                  date.setDate(date.getDate() + dIdx);
-                  return (
-                    <div key={dIdx} className="calendar-header-cell">
-                      <div className="calendar-header-title">
-                        {date.toLocaleDateString('en-US', { weekday: 'short' })}
-                      </div>
-                      <div className="calendar-header-sub">
-                        {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                      </div>
+                // Get all sessions for this date
+                const daySessions = schedule.filter(s => new Date(s.date).toDateString() === dateStr);
+                const isToday = dIdx === 0;
+
+                return (
+                  <div 
+                    key={dIdx} 
+                    onClick={() => setSelectedCalendarDate(dateStr)}
+                    style={{
+                      background: isToday ? 'rgba(59,130,246,0.1)' : 'rgba(255,255,255,0.03)',
+                      border: `1px solid ${isToday ? 'rgba(59,130,246,0.3)' : 'var(--border-color)'}`,
+                      borderRadius: 'var(--radius-md)',
+                      padding: 16,
+                      cursor: 'pointer',
+                      transition: 'var(--transition-smooth)',
+                      minHeight: 120,
+                      display: 'flex',
+                      flexDirection: 'column'
+                    }}
+                    className="hover:border-blue-500/50 hover:bg-white/10"
+                  >
+                    <div style={{ fontSize: 12, fontWeight: 700, color: isToday ? '#60a5fa' : '#fff' }}>
+                      {date.toLocaleDateString('en-US', { weekday: 'short' })}
                     </div>
-                  );
-                })}
-
-                {/* Day hourly rows */}
-                {Array.from({ length: 6 }).map((_, hIdx) => {
-                  const hour = preferences.studyStartHour + hIdx;
-                  return (
-                    <React.Fragment key={hIdx}>
-                      <div className="calendar-time-cell">
-                        {hour}:00
-                      </div>
-
-                      {Array.from({ length: 7 }).map((_, dIdx) => {
-                        const cellDate = new Date();
-                        cellDate.setDate(cellDate.getDate() + dIdx);
-                        const cellDateStr = cellDate.toDateString();
-
-                        const session = schedule.find(s => {
-                          const sDate = new Date(s.date).toDateString();
-                          return sDate === cellDateStr && s.startHour === hour;
-                        });
-
-                        const sub = session ? getSubjectInfo(session.subject) : null;
-                        const task = session ? getTaskInfo(session.task) : null;
-
-                        return (
-                          <div 
-                            key={dIdx} 
-                            className={`calendar-cell ${session ? 'occupied' : ''}`}
-                          >
-                            {session ? (
-                              <>
-                                <span className="cell-subject-tag" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
-                                  {sub.name.slice(0, 10)}...
-                                </span>
-                                <span className="cell-task-title">
-                                  {task.title}
-                                </span>
-                                <button 
-                                  onClick={() => handleToggleSlotComplete(session)}
-                                  className={`cell-complete-btn ${session.completed ? 'completed' : ''}`}
-                                >
-                                  {session.completed ? 'Completed' : 'Mark Done'}
-                                </button>
-                              </>
-                            ) : (
-                              <span className="cell-free-tag">Free slot</span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: '#fff', marginTop: 4 }}>
+                      {date.getDate()}
+                    </div>
+                    
+                    <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {daySessions.length === 0 ? (
+                        <span style={{ fontSize: 10, color: '#6b7280' }}>Free Day</span>
+                      ) : (
+                        <span style={{ fontSize: 10, color: '#10b981', fontWeight: 600 }}>
+                          {daySessions.length} Study Blocks
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -1030,6 +1007,70 @@ function App() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Daily Agenda Modal */}
+      {selectedCalendarDate && (
+        <div className="modal-overlay">
+          <div className="modal-content" style={{ maxWidth: 500 }}>
+            <div className="modal-header">
+              <h3 className="modal-title">Agenda for {new Date(selectedCalendarDate).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</h3>
+              <button onClick={() => setSelectedCalendarDate(null)} className="modal-close">✕</button>
+            </div>
+
+            <div className="slot-list" style={{ marginTop: 0, maxHeight: 400, overflowY: 'auto', paddingRight: 8 }}>
+              {schedule.filter(s => new Date(s.date).toDateString() === selectedCalendarDate).length === 0 ? (
+                <div className="empty-state">
+                  <Calendar style={{ width: 36, height: 36, color: '#4b5563', marginBottom: 12 }} />
+                  <p className="empty-state-text">You have no tasks scheduled for this day.</p>
+                </div>
+              ) : (
+                schedule
+                  .filter(s => new Date(s.date).toDateString() === selectedCalendarDate)
+                  .sort((a,b) => a.startHour - b.startHour)
+                  .map(slot => {
+                    const sub = getSubjectInfo(slot.subject);
+                    const task = getTaskInfo(slot.task);
+                    
+                    let blockLabel = "Morning Block";
+                    if (slot.startHour >= 12 && slot.startHour < 17) blockLabel = "Afternoon Block";
+                    else if (slot.startHour >= 17) blockLabel = "Evening Block";
+
+                    return (
+                      <div 
+                        key={slot._id}
+                        className={`slot-item ${slot.completed ? 'completed' : ''}`}
+                        style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                            {blockLabel}
+                          </span>
+                          <span style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>
+                            {slot.startHour}:00 - {slot.startHour + slot.duration}:00
+                          </span>
+                        </div>
+                        <div className="slot-details" style={{ width: '100%' }}>
+                          <button 
+                            onClick={() => handleToggleSlotComplete(slot)}
+                            className={`checkbox-btn ${slot.completed ? 'checked' : ''}`}
+                          >
+                            {slot.completed && <CheckCircle2 style={{ width: 14, height: 14 }} />}
+                          </button>
+                          <div>
+                            <span className="badge" style={{ backgroundColor: `${sub.color}20`, color: sub.color, display: 'inline-block', marginBottom: 4 }}>
+                              {sub.name}
+                            </span>
+                            <h4 className={`slot-title ${slot.completed ? 'completed' : ''}`} style={{ marginTop: 0 }}>{task.title}</h4>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+              )}
+            </div>
           </div>
         </div>
       )}
