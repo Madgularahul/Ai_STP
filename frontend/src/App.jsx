@@ -321,11 +321,13 @@ function App() {
   };
 
   const getSubjectInfo = (subData) => {
+    if (typeof subData === 'object' && subData !== null && subData.name) return subData;
     const subId = typeof subData === 'object' && subData !== null ? subData._id : subData;
     return subjects.find(s => s._id === subId) || { name: 'General', color: '#6b7280' };
   };
 
   const getTaskInfo = (taskData) => {
+    if (typeof taskData === 'object' && taskData !== null && taskData.title) return taskData;
     const taskId = typeof taskData === 'object' && taskData !== null ? taskData._id : taskData;
     return tasks.find(t => t._id === taskId) || { title: 'Study Session' };
   };
