@@ -30,7 +30,7 @@ router.post('/generate', protect, async (req, res) => {
     }
 
     const ranked = rankTasks(tasks, subjects);
-    const newSlots = generateWeeklySchedule(ranked, req.user.preferences);
+    const newSlots = generateWeeklySchedule(ranked, req.user.preferences, subjects);
 
     // Delete future schedule slots first to rebuild updated calendar
     const todayMidnight = new Date();

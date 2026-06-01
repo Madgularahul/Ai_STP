@@ -267,18 +267,47 @@ function App() {
 
       const availableSlots = getMockTimeSlots(preferences.dailyAvailableHours);
       
-      const mockSched = tasks
-        .filter(t => !t.completed)
-        .slice(0, preferences.dailyAvailableHours)
-        .map((t, idx) => ({
-          _id: `sc-${idx}`,
-          task: t._id,
-          subject: t.subject,
-          date: new Date().toISOString(),
-          startHour: availableSlots[idx] || (9 + idx),
-          duration: 1,
-          completed: false
-        }));
+      const mockSched = [];
+      const scheduledSubjectHours = {};
+      const activeTasks = tasks.filter(t => !t.completed);
+      let taskIdx = 0;
+
+      for (let i = 0; i < preferences.dailyAvailableHours; i++) {
+        const startHour = availableSlots[i] || (9 + i);
+        if (taskIdx < activeTasks.length) {
+          const t = activeTasks[taskIdx];
+          mockSched.push({
+            _id: `sc-${i}`,
+            task: t._id,
+            subject: t.subject,
+            date: new Date().toISOString(),
+            startHour,
+            duration: 1,
+            completed: false
+          });
+          scheduledSubjectHours[t.subject] = (scheduledSubjectHours[t.subject] || 0) + 1;
+          taskIdx++;
+        } else {
+           let bestSubject = subjects[0];
+           let highestDeficit = -Infinity;
+           subjects.forEach(sub => {
+             const deficit = (sub.targetHoursPerWeek || 0) - (scheduledSubjectHours[sub._id] || 0);
+             if (deficit > highestDeficit) { highestDeficit = deficit; bestSubject = sub; }
+           });
+           if (bestSubject) {
+             mockSched.push({
+               _id: `sc-${i}`,
+               task: undefined,
+               subject: bestSubject._id,
+               date: new Date().toISOString(),
+               startHour,
+               duration: 1,
+               completed: false
+             });
+             scheduledSubjectHours[bestSubject._id] = (scheduledSubjectHours[bestSubject._id] || 0) + 1;
+           }
+        }
+      }
       setSchedule(mockSched);
       setAnalytics(prev => ({
         ...prev,
@@ -341,9 +370,10 @@ function App() {
   };
 
   const getTaskInfo = (taskData) => {
+    if (!taskData) return { title: 'General Subject Study', priority: 'medium' };
     if (typeof taskData === 'object' && taskData !== null && taskData.title) return taskData;
     const taskId = typeof taskData === 'object' && taskData !== null ? taskData._id : taskData;
-    return tasks.find(t => t._id === taskId) || { title: 'Study Session' };
+    return tasks.find(t => t._id === taskId) || { title: 'General Subject Study', priority: 'medium' };
   };
 
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(null);

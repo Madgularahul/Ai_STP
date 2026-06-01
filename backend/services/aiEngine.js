@@ -52,10 +52,14 @@ const rankTasks = (tasks, subjects) => {
  * Generates an optimized weekly/7-day schedule based on ranked tasks and user preferences.
  * Utilizes Spaced Repetition by assigning blocks to Morning (9), Afternoon (14), Evening (19).
  */
-const generateWeeklySchedule = (rankedTasks, preferences) => {
+const generateWeeklySchedule = (rankedTasks, preferences, subjects = []) => {
   const { dailyAvailableHours = 4 } = preferences;
   const scheduleSlots = [];
   const currentDate = new Date();
+  
+  currentDate.setHours(0, 0, 0, 0);
+
+  const scheduledSubjectHours = {};
   
   currentDate.setHours(0, 0, 0, 0);
 
@@ -125,10 +129,44 @@ const generateWeeklySchedule = (rankedTasks, preferences) => {
           completed: false
         });
 
+        scheduledSubjectHours[target.subjectId.toString()] = (scheduledSubjectHours[target.subjectId.toString()] || 0) + 1;
         target.remainingHours -= 1;
         lastDifficulty = target.difficulty;
       } else {
-        break;
+        // Backfill with General Subject Study
+        let bestSubject = null;
+        let highestDeficit = -Infinity;
+        
+        subjects.forEach(sub => {
+          const targetHours = sub.targetHoursPerWeek || 0;
+          const currentHours = scheduledSubjectHours[sub._id.toString()] || 0;
+          const deficit = targetHours - currentHours;
+          
+          if (deficit > highestDeficit && deficit > 0) {
+            highestDeficit = deficit;
+            bestSubject = sub;
+          }
+        });
+
+        let subjectToSchedule = bestSubject;
+        if (!subjectToSchedule && subjects.length > 0) {
+          // If all targets met, fallback to hardest subject
+          subjectToSchedule = [...subjects].sort((a,b) => b.difficulty - a.difficulty)[0];
+        }
+
+        if (subjectToSchedule) {
+          scheduleSlots.push({
+            task: undefined,
+            subject: subjectToSchedule._id,
+            date: new Date(slotDate),
+            startHour: currentHour,
+            duration: 1,
+            completed: false
+          });
+          scheduledSubjectHours[subjectToSchedule._id.toString()] = (scheduledSubjectHours[subjectToSchedule._id.toString()] || 0) + 1;
+        } else {
+          break; // No subjects exist at all
+        }
       }
     }
   }
