@@ -18,8 +18,13 @@ app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/schedule', require('./routes/schedule'));
 app.use('/api/analytics', require('./routes/analytics'));
 
+const mongoose = require('mongoose');
+
 // Simple health check
 app.get('/api/health', (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ status: 'ERROR', message: 'Database not connected' });
+  }
   res.json({ status: 'OK', message: 'Study Planner backend is running' });
 });
 
