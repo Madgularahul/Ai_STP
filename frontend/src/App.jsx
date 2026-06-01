@@ -330,6 +330,84 @@ function App() {
   };
 
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(null);
+  const [isCalendarExpanded, setIsCalendarExpanded] = useState(false);
+
+  const renderExpandedCalendar = () => {
+    const today = new Date();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    
+    // First day of the month
+    const firstDay = new Date(currentYear, currentMonth, 1);
+    const startingDayOfWeek = firstDay.getDay(); // 0 is Sunday
+    
+    // Days in month
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    
+    const calendarCells = [];
+    
+    // Pad empty cells before the 1st
+    for (let i = 0; i < startingDayOfWeek; i++) {
+      calendarCells.push(<div key={`empty-${i}`} style={{ background: 'transparent', minHeight: 120 }}></div>);
+    }
+    
+    // Fill days
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cellDate = new Date(currentYear, currentMonth, day);
+      const dateStr = cellDate.toDateString();
+      const isToday = cellDate.toDateString() === today.toDateString();
+      const daySessions = schedule.filter(s => new Date(s.date).toDateString() === dateStr);
+      
+      calendarCells.push(
+        <div 
+          key={day} 
+          onClick={() => setSelectedCalendarDate(dateStr)}
+          style={{
+            background: isToday ? 'rgba(59,130,246,0.1)' : 'rgba(255,255,255,0.03)',
+            border: `1px solid ${isToday ? 'rgba(59,130,246,0.3)' : 'var(--border-color)'}`,
+            borderRadius: 'var(--radius-md)',
+            padding: 16,
+            cursor: 'pointer',
+            transition: 'var(--transition-smooth)',
+            minHeight: 120,
+            display: 'flex',
+            flexDirection: 'column'
+          }}
+          className="hover:border-blue-500/50 hover:bg-white/10"
+        >
+          <div style={{ fontSize: 12, fontWeight: 700, color: isToday ? '#60a5fa' : '#fff' }}>
+            {cellDate.toLocaleDateString('en-US', { weekday: 'short' })}
+          </div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#fff', marginTop: 4 }}>
+            {day}
+          </div>
+          
+          <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {daySessions.length === 0 ? (
+              <span style={{ fontSize: 10, color: '#6b7280' }}>Free</span>
+            ) : (
+              <span style={{ fontSize: 10, color: '#10b981', fontWeight: 600 }}>
+                {daySessions.length} Blocks
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    }
+    
+    return (
+      <div>
+        <h4 style={{ color: '#fff', marginBottom: 12, fontSize: 18, fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Calendar style={{ width: 18, height: 18, color: '#60a5fa' }} />
+          {today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+        </h4>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 12 }}>
+          {calendarCells}
+        </div>
+      </div>
+    );
+  };
+
 
   return (
     <div className="app-container">
@@ -587,20 +665,31 @@ function App() {
                 <h3 className="section-title">Smart Calendar Grid</h3>
                 <p className="section-desc">Click on any day to see detailed schedule blocks</p>
               </div>
-              <button 
-                onClick={handleGenerateSchedule}
-                className="btn-action"
-              >
-                <RefreshCw style={{ width: 12, height: 12 }} />
-                Recalculate Spaced Schedule
-              </button>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <button 
+                  onClick={() => setIsCalendarExpanded(!isCalendarExpanded)}
+                  className="btn-action"
+                  style={{ background: 'rgba(255,255,255,0.05)' }}
+                >
+                  <Calendar style={{ width: 12, height: 12 }} />
+                  {isCalendarExpanded ? 'Show 7 Days' : 'Expand Month'}
+                </button>
+                <button 
+                  onClick={handleGenerateSchedule}
+                  className="btn-action"
+                >
+                  <RefreshCw style={{ width: 12, height: 12 }} />
+                  Recalculate Spaced Schedule
+                </button>
+              </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 12, marginTop: 12 }}>
-              {Array.from({ length: 7 }).map((_, dIdx) => {
-                const date = new Date();
-                date.setDate(date.getDate() + dIdx);
-                const dateStr = date.toDateString();
+            {isCalendarExpanded ? renderExpandedCalendar() : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 12, marginTop: 12 }}>
+                {Array.from({ length: 7 }).map((_, dIdx) => {
+                  const date = new Date();
+                  date.setDate(date.getDate() + dIdx);
+                  const dateStr = date.toDateString();
                 
                 // Get all sessions for this date
                 const daySessions = schedule.filter(s => new Date(s.date).toDateString() === dateStr);
