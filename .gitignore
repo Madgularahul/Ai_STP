@@ -1,0 +1,17 @@
+node_modules/
+.env
+.DS_Store
+Thumbs.db
+npm-debug.log
+yarn-error.log
+# Logs
+logs
+# Build directories
+frontend/dist/
+backend/dist/
+# OS generated files
+.vscode/
+.idea/
+*.log
+# JetBrains
+*.iml
