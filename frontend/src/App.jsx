@@ -160,8 +160,11 @@ export default function App() {
     try {
       const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(3000) });
       if (res.ok) {
-        setServerOnline(true);
-        return true;
+        const data = await res.json();
+        if (data.db === 'connected') {
+          setServerOnline(true);
+          return true;
+        }
       }
     } catch {
       /* offline */
