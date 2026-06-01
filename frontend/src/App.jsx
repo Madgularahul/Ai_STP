@@ -36,6 +36,7 @@ function App() {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [serverOnline, setServerOnline] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
 
   // New Subject Form
   const [newSubName, setNewSubName] = useState('');
@@ -482,11 +483,19 @@ function App() {
             <h2 className="welcome-title">Welcome back, Student</h2>
             <p className="welcome-subtitle">Let's check your learning roadmap for today.</p>
           </div>
-          <div className="streak-badge">
-            <Flame style={{ width: 22, height: 22, color: '#f59e0b', fill: '#f59e0b' }} />
-            <div>
-              <div className="streak-text">4 Day Streak</div>
-              <div className="streak-sub">Keep it up!</div>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+            <div className="glass-panel" style={{ padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 8, margin: 0, minHeight: 'auto' }}>
+              <Clock style={{ width: 18, height: 18, color: '#60a5fa' }} />
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#fff', letterSpacing: 1 }}>
+                {currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+              </div>
+            </div>
+            <div className="streak-badge">
+              <Flame style={{ width: 22, height: 22, color: '#f59e0b', fill: '#f59e0b' }} />
+              <div>
+                <div className="streak-text">4 Day Streak</div>
+                <div className="streak-sub">Keep it up!</div>
+              </div>
             </div>
           </div>
         </header>
@@ -732,6 +741,7 @@ function App() {
                 );
               })}
             </div>
+            )}
           </div>
         )}
 
