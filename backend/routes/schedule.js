@@ -1,86 +1,63 @@
 const express = require('express');
 const router = express.Router();
 const Schedule = require('../models/Schedule');
-const Task = require('../models/Task');
-const Subject = require('../models/Subject');
 const { protect } = require('../middleware/auth');
-const { rankTasks, generateWeeklySchedule } = require('../services/aiEngine');
 
-// Get active schedule
-router.get('/', protect, async (req, res) => {
+// All routes use protect middleware
+router.use(protect);
+
+// GET /:date — get schedule for a specific date (YYYY-MM-DD)
+router.get('/:date', async (req, res) => {
   try {
-    const schedule = await Schedule.find({ user: req.user._id })
-      .populate('task')
-      .populate('subject')
-      .sort({ date: 1, startHour: 1 });
+    const dateStr = req.params.date; // "YYYY-MM-DD"
+    const targetDate = new Date(dateStr + 'T00:00:00.000Z');
+
+    const schedule = await Schedule.findOne({
+      user: req.user._id,
+      date: targetDate
+    })
+      .populate('blocks.task')
+      .populate('blocks.subject');
+
+    if (!schedule) {
+      return res.json({ date: dateStr, blocks: [], status: 'draft', warnings: [] });
+    }
     res.json(schedule);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ error: err.message });
   }
 });
 
-// Generate or adjust schedule with AI
-router.post('/generate', protect, async (req, res) => {
+// PUT /:date/blocks/:blockId — toggle block completion
+router.put('/:date/blocks/:blockId', async (req, res) => {
   try {
-    const tasks = await Task.find({ user: req.user._id, completed: false });
-    const subjects = await Subject.find({ user: req.user._id });
+    const dateStr = req.params.date;
+    const targetDate = new Date(dateStr + 'T00:00:00.000Z');
+    const { completed } = req.body;
 
-    if (tasks.length === 0) {
-      return res.status(400).json({ message: 'No active tasks found to schedule.' });
+    const schedule = await Schedule.findOne({
+      user: req.user._id,
+      date: targetDate
+    });
+
+    if (!schedule) {
+      return res.status(404).json({ error: 'Schedule not found for this date' });
     }
 
-    const ranked = rankTasks(tasks, subjects);
-    const newSlots = generateWeeklySchedule(ranked, req.user.preferences, subjects);
-
-    // Delete future schedule slots first to rebuild updated calendar
-    const todayMidnight = new Date();
-    todayMidnight.setHours(0, 0, 0, 0);
-    await Schedule.deleteMany({ user: req.user._id, date: { $gte: todayMidnight }, completed: false });
-
-    // Insert new schedule slots
-    const inserted = await Schedule.insertMany(
-      newSlots.map(slot => ({
-        ...slot,
-        user: req.user._id
-      }))
-    );
-
-    const fullSchedule = await Schedule.find({ user: req.user._id })
-      .populate('task')
-      .populate('subject')
-      .sort({ date: 1, startHour: 1 });
-
-    res.json(fullSchedule);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
-
-// Mark a specific scheduled study slot as completed
-router.put('/:id', protect, async (req, res) => {
-  try {
-    const slot = await Schedule.findOne({ _id: req.params.id, user: req.user._id });
-    if (!slot) return res.status(404).json({ message: 'Schedule slot not found' });
-
-    slot.completed = req.body.completed !== undefined ? req.body.completed : slot.completed;
-    await slot.save();
-
-    // Dynamically increment actual completed hours on the associated task
-    if (slot.completed) {
-      const task = await Task.findById(slot.task);
-      if (task) {
-        task.actualHours += slot.duration;
-        // Auto-complete task if it reaches or exceeds the target hours (or user preferences)
-        if (task.actualHours >= task.estimatedHours) {
-          task.completed = true;
-        }
-        await task.save();
-      }
+    const block = schedule.blocks.id(req.params.blockId);
+    if (!block) {
+      return res.status(404).json({ error: 'Block not found' });
     }
 
-    res.json(slot);
+    block.completed = completed !== undefined ? completed : !block.completed;
+    await schedule.save();
+
+    const populated = await schedule.populate('blocks.task');
+    await populated.populate('blocks.subject');
+
+    res.json(populated);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ error: err.message });
   }
 });
 
