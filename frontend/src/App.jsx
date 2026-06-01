@@ -59,7 +59,6 @@ function App() {
   const fetchData = async () => {
     setLoading(true);
     try {
-      // Test server connection
       const healthRes = await fetch(`${API_BASE}/health`);
       if (!healthRes.ok) throw new Error('Offline');
       
@@ -289,7 +288,6 @@ function App() {
       }
     } else {
       setSchedule(schedule.map(s => s._id === slot._id ? { ...s, completed: updatedStatus } : s));
-      // Update actual hours on mock task
       if (updatedStatus) {
         setTasks(tasks.map(t => {
           if (t._id === slot.task) {
@@ -321,7 +319,6 @@ function App() {
     }
   };
 
-  // Get subject info for quick rendering
   const getSubjectInfo = (subId) => {
     return subjects.find(s => s._id === subId) || { name: 'General', color: '#6b7280' };
   };
@@ -331,180 +328,174 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#0b0f19]">
+    <div className="app-container">
       
       {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 bg-[#161e31] border-r border-white/5 flex flex-col justify-between p-6">
+      <aside className="sidebar">
         <div>
-          <div className="flex items-center gap-3 mb-8">
-            <div className="p-2.5 bg-blue-600/20 rounded-xl border border-blue-500/30">
-              <Sparkles className="w-6 h-6 text-blue-400" />
+          <div className="brand-section">
+            <div className="brand-logo">
+              <Sparkles style={{ width: 22, height: 22, color: '#60a5fa' }} />
             </div>
             <div>
-              <h1 className="font-extrabold text-lg leading-none gradient-text">StudyAI</h1>
-              <span className="text-xs text-gray-500 font-medium">Smart Planner</span>
+              <h1 className="brand-title">StudyAI</h1>
+              <span className="brand-subtitle">Smart Planner</span>
             </div>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="nav-menu">
             <button 
               onClick={() => setActiveTab('dashboard')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'dashboard' ? 'bg-blue-600 text-white shadow-lg' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+              className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
             >
-              <BarChart2 className="w-5 h-5" />
-              <span className="font-medium text-sm">Dashboard</span>
+              <BarChart2 style={{ width: 18, height: 18 }} />
+              <span>Dashboard</span>
             </button>
             <button 
               onClick={() => setActiveTab('calendar')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'calendar' ? 'bg-blue-600 text-white shadow-lg' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+              className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
             >
-              <Calendar className="w-5 h-5" />
-              <span className="font-medium text-sm">AI Calendar</span>
+              <Calendar style={{ width: 18, height: 18 }} />
+              <span>AI Calendar</span>
             </button>
             <button 
               onClick={() => setActiveTab('tasks')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'tasks' ? 'bg-blue-600 text-white shadow-lg' : 'text-gray-400 hover:text-white hover:bg-white/5'}`}
+              className={`nav-item ${activeTab === 'tasks' ? 'active' : ''}`}
             >
-              <CheckSquare className="w-5 h-5" />
-              <span className="font-medium text-sm">Subjects & Tasks</span>
+              <CheckSquare style={{ width: 18, height: 18 }} />
+              <span>Subjects & Tasks</span>
             </button>
           </nav>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/5">
+        <div className="sidebar-footer">
           {serverOnline ? (
-            <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 px-3 py-2 rounded-lg border border-emerald-500/20">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="connection-status online">
+              <CheckCircle2 style={{ width: 15, height: 15 }} />
               <span>Cloud DB Connected</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-xs text-amber-400 bg-amber-500/10 px-3 py-2 rounded-lg border border-amber-500/20">
-              <AlertTriangle className="w-4 h-4" />
+            <div className="connection-status sandbox">
+              <AlertTriangle style={{ width: 15, height: 15 }} />
               <span>Local Sandbox Active</span>
             </div>
           )}
 
           <button 
             onClick={() => setShowSettingsModal(true)}
-            className="w-full mt-4 flex items-center gap-2 justify-center px-4 py-2 bg-white/5 hover:bg-white/10 text-gray-300 text-sm font-medium rounded-xl transition-all border border-white/5"
+            className="settings-btn"
           >
-            <Settings className="w-4 h-4" />
+            <Settings style={{ width: 14, height: 14 }} />
             <span>Preferences</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 p-6 md:p-10 overflow-y-auto max-w-7xl">
+      <main className="main-area">
         
         {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <header className="main-header">
           <div>
-            <h2 className="text-2xl font-bold text-white">Welcome back, Student</h2>
-            <p className="text-sm text-gray-400">Let's check your learning roadmap for today.</p>
+            <h2 className="welcome-title">Welcome back, Student</h2>
+            <p className="welcome-subtitle">Let's check your learning roadmap for today.</p>
           </div>
-          <div className="flex items-center gap-4 bg-white/5 border border-white/5 p-3 rounded-2xl">
-            <div className="flex items-center gap-2">
-              <Flame className="w-6 h-6 text-amber-500 fill-amber-500" />
-              <div>
-                <div className="text-sm font-bold text-white">4 Day Streak</div>
-                <div className="text-[10px] text-gray-500">Keep it up!</div>
-              </div>
+          <div className="streak-badge">
+            <Flame style={{ width: 22, height: 22, color: '#f59e0b', fill: '#f59e0b' }} />
+            <div>
+              <div className="streak-text">4 Day Streak</div>
+              <div className="streak-sub">Keep it up!</div>
             </div>
           </div>
         </header>
 
         {/* Loading Spinner */}
         {loading && (
-          <div className="fixed inset-0 bg-[#0b0f19]/80 backdrop-blur-sm z-50 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-              <RefreshCw className="w-10 h-10 text-blue-500 animate-spin" />
-              <p className="text-sm font-medium text-gray-400">AI Scheduler computing optimal pathways...</p>
+          <div className="modal-overlay">
+            <div style={{ textAlign: 'center', color: '#9ca3af' }}>
+              <RefreshCw style={{ width: 40, height: 40, color: '#3b82f6', animation: 'spin 1.5s linear infinite', marginBottom: 12 }} />
+              <p style={{ fontSize: 14 }}>AI Scheduler computing optimal pathways...</p>
             </div>
           </div>
         )}
 
         {/* Dashboard Tab */}
         {activeTab === 'dashboard' && (
-          <div className="space-y-8 animate-fade-in">
+          <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             
             {/* AI Advisor Banner */}
-            <div className="glass-panel p-6 bg-gradient-to-r from-blue-900/40 to-indigo-900/40 relative overflow-hidden">
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-blue-400 font-bold text-sm">
-                    <Sparkles className="w-4 h-4 text-blue-400" />
-                    <span>AI PRODUCTIVITY ADVISOR</span>
-                  </div>
-                  <p className="text-white text-base font-medium max-w-2xl">
-                    "{analytics.recommendationTip}"
-                  </p>
+            <div className="glass-panel ai-advisor-banner">
+              <div style={{ flex: 1 }}>
+                <div className="ai-advisor-label">
+                  <Sparkles style={{ width: 14, height: 14 }} />
+                  <span>AI Productivity Advisor</span>
                 </div>
-                <button 
-                  onClick={handleGenerateSchedule}
-                  className="px-5 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold rounded-xl text-sm shadow-lg shadow-blue-500/20 transition-all flex items-center gap-2 shrink-0 border border-white/10"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  Optimize Schedule
-                </button>
+                <p className="ai-advisor-text">
+                  "{analytics.recommendationTip}"
+                </p>
               </div>
+              <button 
+                onClick={handleGenerateSchedule}
+                className="btn-primary"
+              >
+                <RefreshCw style={{ width: 15, height: 15 }} />
+                Optimize Schedule
+              </button>
             </div>
 
             {/* Quick Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="glass-panel p-6 flex items-center justify-between">
+            <div className="stats-grid">
+              <div className="glass-panel stat-card">
                 <div>
-                  <span className="text-xs text-gray-500 font-medium uppercase tracking-wider">Completion Rate</span>
-                  <h3 className="text-3xl font-extrabold text-white mt-1">{analytics.completionRate}%</h3>
+                  <span className="stat-label">Completion Rate</span>
+                  <h3 className="stat-value">{analytics.completionRate}%</h3>
                 </div>
-                <div className="p-3 bg-blue-500/10 text-blue-400 rounded-2xl border border-blue-500/20">
-                  <Award className="w-8 h-8" />
+                <div className="stat-icon blue">
+                  <Award style={{ width: 28, height: 28 }} />
                 </div>
               </div>
-              <div className="glass-panel p-6 flex items-center justify-between">
+              <div className="glass-panel stat-card">
                 <div>
-                  <span className="text-xs text-gray-500 font-medium uppercase tracking-wider">Study Slots Completed</span>
-                  <h3 className="text-3xl font-extrabold text-white mt-1">
+                  <span className="stat-label">Slots Completed</span>
+                  <h3 className="stat-value">
                     {schedule.filter(s => s.completed).length} / {schedule.length}
                   </h3>
                 </div>
-                <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20">
-                  <Clock className="w-8 h-8" />
+                <div className="stat-icon green">
+                  <Clock style={{ width: 28, height: 28 }} />
                 </div>
               </div>
-              <div className="glass-panel p-6 flex items-center justify-between">
+              <div className="glass-panel stat-card">
                 <div>
-                  <span className="text-xs text-gray-500 font-medium uppercase tracking-wider">Active Tasks</span>
-                  <h3 className="text-3xl font-extrabold text-white mt-1">
+                  <span className="stat-label">Active Tasks</span>
+                  <h3 className="stat-value">
                     {tasks.filter(t => !t.completed).length}
                   </h3>
                 </div>
-                <div className="p-3 bg-purple-500/10 text-purple-400 rounded-2xl border border-purple-500/20">
-                  <BookOpen className="w-8 h-8" />
+                <div className="stat-icon purple">
+                  <BookOpen style={{ width: 28, height: 28 }} />
                 </div>
               </div>
             </div>
 
             {/* Main Dashboard Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="dashboard-split">
               
               {/* Daily Schedule Plan */}
-              <div className="lg:col-span-2 glass-panel p-6 space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-bold text-white">Today's Focus Slots</h3>
-                    <p className="text-xs text-gray-400">AI generated chronological study blocks</p>
-                  </div>
+              <div className="glass-panel">
+                <div>
+                  <h3 className="section-title">Today's Focus Slots</h3>
+                  <p className="section-desc">AI generated chronological study blocks</p>
                 </div>
 
-                <div className="space-y-3">
+                <div className="slot-list">
                   {schedule.length === 0 ? (
-                    <div className="text-center py-10 border border-dashed border-white/5 rounded-2xl">
-                      <Calendar className="w-10 h-10 text-gray-600 mx-auto mb-3" />
-                      <p className="text-gray-400 text-sm font-medium">No study sessions planned for today</p>
+                    <div className="empty-state">
+                      <Calendar style={{ width: 36, height: 36, color: '#4b5563', marginBottom: 12 }} />
+                      <p className="empty-state-text">No study sessions planned for today</p>
                       <button 
                         onClick={handleGenerateSchedule}
-                        className="mt-3 text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl transition-all"
+                        className="btn-action"
                       >
                         Generate Daily Roadmap
                       </button>
@@ -516,21 +507,21 @@ function App() {
                       return (
                         <div 
                           key={slot._id}
-                          className={`flex items-center justify-between p-4 rounded-2xl transition-all border ${slot.completed ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-white/5 border-white/5'}`}
+                          className={`slot-item ${slot.completed ? 'completed' : ''}`}
                         >
-                          <div className="flex items-center gap-4">
+                          <div className="slot-details">
                             <button 
                               onClick={() => handleToggleSlotComplete(slot)}
-                              className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all ${slot.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-white/20 hover:border-white/40'}`}
+                              className={`checkbox-btn ${slot.completed ? 'checked' : ''}`}
                             >
-                              {slot.completed && <CheckCircle2 className="w-4 h-4" />}
+                              {slot.completed && <CheckCircle2 style={{ width: 14, height: 14 }} />}
                             </button>
                             <div>
-                              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
+                              <span className="badge" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
                                 {sub.name}
                               </span>
-                              <h4 className={`text-sm font-bold text-white mt-1 ${slot.completed ? 'line-through text-gray-500' : ''}`}>{task.title}</h4>
-                              <p className="text-xs text-gray-400 mt-0.5">Time: {slot.startHour}:00 - {slot.startHour + 1}:00</p>
+                              <h4 className={`slot-title ${slot.completed ? 'completed' : ''}`}>{task.title}</h4>
+                              <p className="slot-time">Time: {slot.startHour}:00 - {slot.startHour + 1}:00</p>
                             </div>
                           </div>
                         </div>
@@ -541,14 +532,14 @@ function App() {
               </div>
 
               {/* Workload Insights Side Panel */}
-              <div className="glass-panel p-6 flex flex-col justify-between gap-6">
+              <div className="glass-panel" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 24 }}>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Workload Distribution</h3>
-                  <p className="text-xs text-gray-400 mb-6">Subject focus breakdown in total hours</p>
+                  <h3 className="section-title">Workload Distribution</h3>
+                  <p className="section-desc" style={{ marginBottom: 20 }}>Subject focus breakdown in total hours</p>
 
-                  <div className="h-48 w-full">
+                  <div style={{ height: 200, width: '100%' }}>
                     {analytics.workloadChartData.length === 0 ? (
-                      <div className="h-full flex items-center justify-center text-xs text-gray-500">
+                      <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: '#6b7280' }}>
                         Add subjects and tasks to view charts
                       </div>
                     ) : (
@@ -571,11 +562,11 @@ function App() {
                   </div>
                 </div>
 
-                <div className="bg-[#1f2a45]/40 border border-white/5 p-4 rounded-2xl flex items-center gap-3">
-                  <Play className="w-5 h-5 text-blue-400 shrink-0" />
+                <div style={{ display: 'flex', gap: 12, background: 'rgba(31,42,69,0.3)', border: '1px solid rgba(255,255,255,0.05)', padding: 16, borderRadius: 12 }}>
+                  <Play style={{ width: 18, height: 18, color: '#3b82f6', flexShrink: 0 }} />
                   <div>
-                    <h5 className="text-xs font-bold text-white">Dynamic Rescheduling</h5>
-                    <p className="text-[10px] text-gray-400 mt-0.5">Completing slots dynamically updates remaining tasks workload metrics instantly.</p>
+                    <h5 style={{ fontSize: 12, fontWeight: 700, color: '#fff' }}>Dynamic Rescheduling</h5>
+                    <p style={{ fontSize: 10, color: '#9ca3af', marginTop: 2 }}>Completing slots dynamically updates remaining tasks workload metrics instantly.</p>
                   </div>
                 </div>
               </div>
@@ -586,36 +577,36 @@ function App() {
 
         {/* AI Calendar Tab */}
         {activeTab === 'calendar' && (
-          <div className="glass-panel p-6 space-y-6 animate-fade-in">
-            <div className="flex items-center justify-between">
+          <div className="glass-panel animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h3 className="text-lg font-bold text-white">Weekly Calendar Matrix</h3>
-                <p className="text-xs text-gray-400">Personalized study sessions mapped out</p>
+                <h3 className="section-title">Weekly Calendar Matrix</h3>
+                <p className="section-desc">Personalized study sessions mapped out</p>
               </div>
               <button 
                 onClick={handleGenerateSchedule}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs rounded-xl transition-all flex items-center gap-2"
+                className="btn-action"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw style={{ width: 12, height: 12 }} />
                 Recalculate Path
               </button>
             </div>
 
-            <div className="overflow-x-auto">
-              <div className="min-w-[800px] grid grid-cols-8 border border-white/5 rounded-2xl overflow-hidden">
+            <div style={{ overflowX: 'auto' }}>
+              <div className="calendar-grid" style={{ minWidth: 800 }}>
                 {/* Hours column header */}
-                <div className="bg-[#161e31] p-3 text-center text-xs font-bold text-gray-400 border-r border-b border-white/5">Time Slot</div>
+                <div className="calendar-header-cell"><span className="calendar-header-title">Time Slot</span></div>
                 
                 {/* 7 Days headers */}
                 {Array.from({ length: 7 }).map((_, dIdx) => {
                   const date = new Date();
                   date.setDate(date.getDate() + dIdx);
                   return (
-                    <div key={dIdx} className="bg-[#161e31] p-3 text-center border-b border-r last:border-r-0 border-white/5">
-                      <div className="text-xs font-bold text-white">
+                    <div key={dIdx} className="calendar-header-cell">
+                      <div className="calendar-header-title">
                         {date.toLocaleDateString('en-US', { weekday: 'short' })}
                       </div>
-                      <div className="text-[10px] text-gray-500 mt-0.5">
+                      <div className="calendar-header-sub">
                         {date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </div>
                     </div>
@@ -627,7 +618,7 @@ function App() {
                   const hour = preferences.studyStartHour + hIdx;
                   return (
                     <React.Fragment key={hIdx}>
-                      <div className="bg-[#161e31]/50 p-4 text-center text-xs font-bold text-gray-400 border-r border-b border-white/5 flex items-center justify-center">
+                      <div className="calendar-time-cell">
                         {hour}:00
                       </div>
 
@@ -636,7 +627,6 @@ function App() {
                         cellDate.setDate(cellDate.getDate() + dIdx);
                         const cellDateStr = cellDate.toDateString();
 
-                        // Find matching session
                         const session = schedule.find(s => {
                           const sDate = new Date(s.date).toDateString();
                           return sDate === cellDateStr && s.startHour === hour;
@@ -648,25 +638,25 @@ function App() {
                         return (
                           <div 
                             key={dIdx} 
-                            className={`p-2 border-r last:border-r-0 border-b border-white/5 min-h-[70px] transition-all flex flex-col justify-between ${session ? 'bg-white/5 hover:bg-white/10' : 'bg-transparent'}`}
+                            className={`calendar-cell ${session ? 'occupied' : ''}`}
                           >
                             {session ? (
                               <>
-                                <span className="text-[8px] uppercase font-extrabold tracking-wider px-1.5 py-0.5 rounded" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
+                                <span className="cell-subject-tag" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
                                   {sub.name.slice(0, 10)}...
                                 </span>
-                                <span className="text-[10px] font-bold text-white mt-1 line-clamp-2">
+                                <span className="cell-task-title">
                                   {task.title}
                                 </span>
                                 <button 
                                   onClick={() => handleToggleSlotComplete(session)}
-                                  className={`mt-1.5 text-[8px] font-bold py-0.5 rounded transition-all text-center border ${session.completed ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-white/5 text-gray-400 hover:bg-white/10 border-white/10'}`}
+                                  className={`cell-complete-btn ${session.completed ? 'completed' : ''}`}
                                 >
                                   {session.completed ? 'Completed' : 'Mark Done'}
                                 </button>
                               </>
                             ) : (
-                              <span className="text-[10px] text-gray-700 italic">Free slot</span>
+                              <span className="cell-free-tag">Free slot</span>
                             )}
                           </div>
                         );
@@ -681,44 +671,44 @@ function App() {
 
         {/* Subjects & Tasks Tab */}
         {activeTab === 'tasks' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
+          <div className="subjects-tasks-grid animate-fade-in">
             
             {/* Subjects List */}
-            <div className="glass-panel p-6 space-y-6">
-              <div className="flex items-center justify-between">
+            <div className="glass-panel">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Your Subjects</h3>
-                  <p className="text-xs text-gray-400">Class roadmap & intensity indicators</p>
+                  <h3 className="section-title">Your Subjects</h3>
+                  <p className="section-desc">Class roadmap & intensity indicators</p>
                 </div>
                 <button 
                   onClick={() => setShowSubjectModal(true)}
-                  className="p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-all"
+                  className="btn-icon"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus style={{ width: 16, height: 16 }} />
                 </button>
               </div>
 
-              <div className="space-y-3">
+              <div className="item-list">
                 {subjects.length === 0 ? (
-                  <p className="text-center py-6 text-xs text-gray-500">No subjects added yet.</p>
+                  <p style={{ textAlign: 'center', padding: 20, fontSize: 12, color: '#6b7280' }}>No subjects added yet.</p>
                 ) : (
                   subjects.map(sub => (
                     <div 
                       key={sub._id}
-                      className="flex items-center justify-between p-4 bg-white/5 border border-white/5 rounded-2xl"
+                      className="subject-card"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: sub.color }} />
+                      <div className="subject-info">
+                        <div className="color-dot" style={{ backgroundColor: sub.color }} />
                         <div>
-                          <h4 className="text-sm font-bold text-white">{sub.name}</h4>
-                          <span className="text-[10px] text-gray-400">Difficulty: {sub.difficulty}/5 • Target: {sub.targetHoursPerWeek}h/wk</span>
+                          <h4 className="subject-name">{sub.name}</h4>
+                          <span className="subject-meta">Difficulty: {sub.difficulty}/5 • Target: {sub.targetHoursPerWeek}h/wk</span>
                         </div>
                       </div>
                       <button 
                         onClick={() => handleDeleteSubject(sub._id)}
-                        className="text-gray-500 hover:text-red-400 transition-colors p-1"
+                        className="trash-btn"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 style={{ width: 15, height: 15 }} />
                       </button>
                     </div>
                   ))
@@ -727,71 +717,71 @@ function App() {
             </div>
 
             {/* Task Manager List */}
-            <div className="lg:col-span-2 glass-panel p-6 space-y-6">
-              <div className="flex items-center justify-between">
+            <div className="glass-panel">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Study Tasks Roadmap</h3>
-                  <p className="text-xs text-gray-400">Detailed priorities list</p>
+                  <h3 className="section-title">Study Tasks Roadmap</h3>
+                  <p className="section-desc">Detailed priorities list</p>
                 </div>
                 <button 
                   onClick={() => setShowTaskModal(true)}
-                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5"
+                  className="btn-action"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus style={{ width: 14, height: 14 }} />
                   Add Study Task
                 </button>
               </div>
 
-              <div className="space-y-4">
+              <div className="item-list">
                 {tasks.length === 0 ? (
-                  <p className="text-center py-12 text-sm text-gray-500">No tasks added yet. Start planning!</p>
+                  <p style={{ textAlign: 'center', padding: 40, fontSize: 14, color: '#6b7280' }}>No tasks added yet. Start planning!</p>
                 ) : (
                   tasks.map(task => {
                     const sub = getSubjectInfo(task.subject);
                     return (
                       <div 
                         key={task._id}
-                        className={`p-4 rounded-2xl border transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 ${task.completed ? 'bg-[#161e31]/40 border-white/5 opacity-60' : 'bg-white/5 border-white/5'}`}
+                        className={`task-card ${task.completed ? 'completed' : ''}`}
                       >
-                        <div className="flex items-start gap-4">
+                        <div className="task-main">
                           <button 
                             onClick={() => handleToggleTaskComplete(task)}
-                            className={`w-5.5 h-5.5 rounded-lg border flex items-center justify-center shrink-0 transition-all ${task.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-white/20 hover:border-white/40'}`}
+                            className={`checkbox-btn ${task.completed ? 'checked' : ''}`}
                           >
-                            {task.completed && <CheckCircle2 className="w-3.5 h-3.5" />}
+                            {task.completed && <CheckCircle2 style={{ width: 12, height: 12 }} />}
                           </button>
                           <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
+                            <div className="task-badges">
+                              <span className="badge" style={{ backgroundColor: `${sub.color}20`, color: sub.color }}>
                                 {sub.name}
                               </span>
-                              <span className={`text-[9px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full ${task.priority === 'high' ? 'bg-red-500/10 text-red-400' : task.priority === 'medium' ? 'bg-amber-500/10 text-amber-400' : 'bg-blue-500/10 text-blue-400'}`}>
+                              <span className={`badge priority-badge ${task.priority}`}>
                                 {task.priority}
                               </span>
                             </div>
-                            <h4 className={`text-sm font-bold text-white mt-1.5 ${task.completed ? 'line-through text-gray-500' : ''}`}>{task.title}</h4>
-                            {task.description && <p className="text-xs text-gray-400 mt-0.5">{task.description}</p>}
+                            <h4 className={`task-title ${task.completed ? 'completed' : ''}`}>{task.title}</h4>
+                            {task.description && <p className="task-desc">{task.description}</p>}
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-white/5">
-                          <div className="text-right">
-                            <div className="text-[10px] text-gray-500">Deadline</div>
-                            <div className="text-xs font-semibold text-white mt-0.5">
+                        <div className="task-right">
+                          <div className="task-meta-box">
+                            <div className="meta-label">Deadline</div>
+                            <div className="meta-val">
                               {new Date(task.deadline).toLocaleDateString()}
                             </div>
                           </div>
-                          <div className="text-right">
-                            <div className="text-[10px] text-gray-500">Duration</div>
-                            <div className="text-xs font-semibold text-white mt-0.5">
+                          <div className="task-meta-box">
+                            <div className="meta-label">Duration</div>
+                            <div className="meta-val">
                               {task.actualHours}/{task.estimatedHours} hrs
                             </div>
                           </div>
                           <button 
                             onClick={() => handleDeleteTask(task._id)}
-                            className="text-gray-500 hover:text-red-400 transition-colors p-1"
+                            className="trash-btn"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 style={{ width: 15, height: 15 }} />
                           </button>
                         </div>
                       </div>
@@ -808,49 +798,49 @@ function App() {
 
       {/* Preferences Settings Modal */}
       {showSettingsModal && (
-        <div className="fixed inset-0 bg-[#0b0f19]/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel w-full max-w-md p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Study Preferences</h3>
-              <button onClick={() => setShowSettingsModal(false)} className="text-gray-500 hover:text-white">✕</button>
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3 className="modal-title">Study Preferences</h3>
+              <button onClick={() => setShowSettingsModal(false)} className="modal-close">✕</button>
             </div>
 
-            <form onSubmit={handleSavePreferences} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Daily Available Hours</label>
+            <form onSubmit={handleSavePreferences}>
+              <div className="form-group">
+                <label className="form-label">Daily Available Hours</label>
                 <input 
                   type="number" 
                   min="1" 
                   max="12"
                   value={preferences.dailyAvailableHours}
                   onChange={(e) => setPreferences({ ...preferences, dailyAvailableHours: Number(e.target.value) })}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                  className="form-input"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Start Hour (24-hour format)</label>
+              <div className="form-group">
+                <label className="form-label">Start Hour (24-hour format)</label>
                 <input 
                   type="number" 
                   min="0" 
                   max="23"
                   value={preferences.studyStartHour}
                   onChange={(e) => setPreferences({ ...preferences, studyStartHour: Number(e.target.value) })}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                  className="form-input"
                 />
               </div>
 
-              <div className="pt-4 flex gap-3">
+              <div className="modal-actions">
                 <button 
                   type="button"
                   onClick={() => setShowSettingsModal(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-white font-medium py-3 rounded-xl transition-all"
+                  className="btn-cancel"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg transition-all"
+                  className="btn-submit"
                 >
                   Save settings
                 </button>
@@ -862,76 +852,76 @@ function App() {
 
       {/* Add Subject Modal */}
       {showSubjectModal && (
-        <div className="fixed inset-0 bg-[#0b0f19]/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel w-full max-w-md p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Add New Subject</h3>
-              <button onClick={() => setShowSubjectModal(false)} className="text-gray-500 hover:text-white">✕</button>
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3 className="modal-title">Add New Subject</h3>
+              <button onClick={() => setShowSubjectModal(false)} className="modal-close">✕</button>
             </div>
 
-            <form onSubmit={handleAddSubject} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Subject Name</label>
+            <form onSubmit={handleAddSubject}>
+              <div className="form-group">
+                <label className="form-label">Subject Name</label>
                 <input 
                   type="text" 
                   placeholder="e.g. Physics II, Web Dev"
                   value={newSubName}
                   onChange={(e) => setNewSubName(e.target.value)}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                  className="form-input"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Difficulty (1-5)</label>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Difficulty (1-5)</label>
                   <input 
                     type="number" 
                     min="1" 
                     max="5"
                     value={newSubDiff}
                     onChange={(e) => setNewSubDiff(Number(e.target.value))}
-                    className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                    className="form-input"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Target Hours/Week</label>
+                <div className="form-group">
+                  <label className="form-label">Target Hours/Week</label>
                   <input 
                     type="number" 
                     min="1" 
                     value={newSubTarget}
                     onChange={(e) => setNewSubTarget(Number(e.target.value))}
-                    className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                    className="form-input"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Subject Theme Color</label>
-                <div className="flex gap-2">
+              <div className="form-group">
+                <label className="form-label">Subject Theme Color</label>
+                <div className="color-selector">
                   {['#3b82f6', '#10b981', '#8b5cf6', '#f59e0b', '#ef4444', '#ec4899'].map(c => (
                     <button 
                       key={c}
                       type="button"
                       onClick={() => setNewSubColor(c)}
-                      className={`w-8 h-8 rounded-full border-2 transition-all ${newSubColor === c ? 'border-white scale-110' : 'border-transparent'}`}
+                      className={`color-btn ${newSubColor === c ? 'active' : ''}`}
                       style={{ backgroundColor: c }}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="pt-4 flex gap-3">
+              <div className="modal-actions">
                 <button 
                   type="button"
                   onClick={() => setShowSubjectModal(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-white font-medium py-3 rounded-xl transition-all"
+                  className="btn-cancel"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg transition-all"
+                  className="btn-submit"
                 >
                   Add Subject
                 </button>
@@ -943,32 +933,32 @@ function App() {
 
       {/* Add Task Modal */}
       {showTaskModal && (
-        <div className="fixed inset-0 bg-[#0b0f19]/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="glass-panel w-full max-w-md p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white">Add Study Task</h3>
-              <button onClick={() => setShowTaskModal(false)} className="text-gray-500 hover:text-white">✕</button>
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3 className="modal-title">Add Study Task</h3>
+              <button onClick={() => setShowTaskModal(false)} className="modal-close">✕</button>
             </div>
 
-            <form onSubmit={handleAddTask} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Task Title</label>
+            <form onSubmit={handleAddTask}>
+              <div className="form-group">
+                <label className="form-label">Task Title</label>
                 <input 
                   type="text" 
                   placeholder="e.g. Read Chapter 2, Complete Quiz"
                   value={newTaskTitle}
                   onChange={(e) => setNewTaskTitle(e.target.value)}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                  className="form-input"
                   required
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Associated Subject</label>
+              <div className="form-group">
+                <label className="form-label">Associated Subject</label>
                 <select 
                   value={newTaskSub}
                   onChange={(e) => setNewTaskSub(e.target.value)}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                  className="form-select"
                   required
                 >
                   <option value="">Select subject...</option>
@@ -978,33 +968,33 @@ function App() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Task Description</label>
+              <div className="form-group">
+                <label className="form-label">Task Description</label>
                 <textarea 
                   placeholder="Additional context/notes..."
                   value={newTaskDesc}
                   onChange={(e) => setNewTaskDesc(e.target.value)}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500 h-20 resize-none"
+                  className="form-textarea"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Est. Hours</label>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Est. Hours</label>
                   <input 
                     type="number" 
                     min="1"
                     value={newTaskEst}
                     onChange={(e) => setNewTaskEst(Number(e.target.value))}
-                    className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                    className="form-input"
                   />
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Priority</label>
+                <div className="form-group">
+                  <label className="form-label">Priority</label>
                   <select 
                     value={newTaskPriority}
                     onChange={(e) => setNewTaskPriority(e.target.value)}
-                    className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                    className="form-select"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -1013,28 +1003,28 @@ function App() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deadline</label>
+              <div className="form-group">
+                <label className="form-label">Deadline</label>
                 <input 
                   type="date"
                   value={newTaskDeadline}
                   onChange={(e) => setNewTaskDeadline(e.target.value)}
-                  className="w-full bg-[#161e31] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-blue-500"
+                  className="form-input"
                   required
                 />
               </div>
 
-              <div className="pt-4 flex gap-3">
+              <div className="modal-actions">
                 <button 
                   type="button"
                   onClick={() => setShowTaskModal(false)}
-                  className="flex-1 bg-white/5 hover:bg-white/10 text-white font-medium py-3 rounded-xl transition-all"
+                  className="btn-cancel"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl shadow-lg transition-all"
+                  className="btn-submit"
                 >
                   Create Task
                 </button>
