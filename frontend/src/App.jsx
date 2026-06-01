@@ -108,7 +108,7 @@ function App() {
     ];
     const mockSched = [
       { _id: 'sc1', task: 't1', subject: 's1', date: new Date().toISOString(), startHour: 9, duration: 1, completed: false },
-      { _id: 'sc2', task: 't2', subject: 's3', date: new Date().toISOString(), startHour: 10, duration: 1, completed: false },
+      { _id: 'sc2', task: 't2', subject: 's3', date: new Date().toISOString(), startHour: 14, duration: 1, completed: false },
     ];
     setSubjects(mockSubs);
     setTasks(mockTasks);
@@ -252,7 +252,21 @@ function App() {
         setLoading(false);
       }
     } else {
-      // Heuristic fallback simulator
+      // Heuristic fallback simulator with spaced repetition
+      const getMockTimeSlots = (totalHours) => {
+        const times = [];
+        let count = 0;
+        while(count < totalHours) {
+          if (count % 3 === 0) times.push(9 + Math.floor(count/3));
+          else if (count % 3 === 1) times.push(14 + Math.floor(count/3));
+          else times.push(19 + Math.floor(count/3));
+          count++;
+        }
+        return times.sort((a,b) => a - b);
+      };
+
+      const availableSlots = getMockTimeSlots(preferences.dailyAvailableHours);
+      
       const mockSched = tasks
         .filter(t => !t.completed)
         .slice(0, preferences.dailyAvailableHours)
@@ -261,7 +275,7 @@ function App() {
           task: t._id,
           subject: t.subject,
           date: new Date().toISOString(),
-          startHour: preferences.studyStartHour + idx,
+          startHour: availableSlots[idx] || (9 + idx),
           duration: 1,
           completed: false
         }));
